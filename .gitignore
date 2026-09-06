@@ -1,0 +1,22 @@
+# Gradle build directories & caches
+.gradle/
+build/
+**/build/
+
+# Kotlin cache
+.kotlin/
+
+# IDE & Editor files
+.idea/
+*.iml
+.vscode/
+*.ipr
+*.iws
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
