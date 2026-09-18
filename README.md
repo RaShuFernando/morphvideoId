@@ -39,6 +39,9 @@ Whenever YouTube Music starts or switches a track, the patch broadcasts the foll
 | `videoId` | `String` | `"dQw4w9WgXcQ"` | The 11-character YouTube video ID |
 | `video_id` | `String` | `"dQw4w9WgXcQ"` | Snake_case alternative for automation apps |
 | `id` | `String` | `"dQw4w9WgXcQ"` | Short key alternative |
+| `captionUrl` | `String` | `"https://www.youtube.com/api/timedtext?..."` | Authorized caption track timedtext URL (when available) |
+| `caption_url` | `String` | `"https://www.youtube.com/api/timedtext?..."` | Snake_case alternative for caption track URL |
+| `captionLang` | `String` | `"en"` | Language code of caption track |
 
 ---
 

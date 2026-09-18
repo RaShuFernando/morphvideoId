@@ -4,7 +4,7 @@
   "patches": [
     {
       "name": "Broadcast video ID",
-      "description": "Broadcasts the video ID of the currently playing track via Android broadcast intent so external apps can receive it.",
+      "description": "Broadcasts the video ID and authorized caption tracks of the currently playing track via Android broadcast intent so external apps can receive it.",
       "default": true,
       "dependencies": [],
       "compatiblePackages": [

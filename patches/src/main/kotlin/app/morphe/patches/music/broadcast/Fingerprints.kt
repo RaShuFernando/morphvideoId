@@ -29,3 +29,21 @@ internal object VideoIdFingerprint : Fingerprint(
         )
     }
 )
+
+/**
+ * Matches the SubtitleController class in YouTube Music via the AUTO_TRANSLATE_CAPTIONS_OPTION constant.
+ */
+internal object SubtitleControllerFingerprint : Fingerprint(
+    filters = listOf(
+        string("AUTO_TRANSLATE_CAPTIONS_OPTION")
+    )
+)
+
+/**
+ * Matches the SubtitleTrack class in YouTube Music via the DISABLE_CAPTIONS_OPTION constant.
+ */
+internal object SubtitleTrackFingerprint : Fingerprint(
+    filters = listOf(
+        string("DISABLE_CAPTIONS_OPTION")
+    )
+)

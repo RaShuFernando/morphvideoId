@@ -30,7 +30,7 @@ tasks {
     }
 
     named("build") {
-        finalizedBy("generatePatchesList")
+        finalizedBy("buildAndroid", "generatePatchesList")
     }
 }
 
