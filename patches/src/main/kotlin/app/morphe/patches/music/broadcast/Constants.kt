@@ -1,7 +1,8 @@
 /*
- * Copyright 2026 Morphe.
- * https://github.com/MorpheApp/morphe-patches
+ * Copyright 2026 RaShuFernando.
+ * https://github.com/RaShuFernando/morphvideoId
  *
+ * Based on Morphe Patches (https://github.com/MorpheApp/morphe-patches).
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
 
@@ -25,7 +26,7 @@ internal object Constants {
         ),
         targets = listOf(
             AppTarget(
-                version = null,
+                version = "9.35.54",
                 minSdk = 26
             )
         )

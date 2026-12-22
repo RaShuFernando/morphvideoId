@@ -1,11 +1,14 @@
 # 🎵 morphvideoId — YouTube Music Video ID Broadcast Patch
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)](LICENSE)
-[![Java: 17+](https://img.shields.io/badge/Java-17%2B-orange.svg)](https://openjdk.org/)
+[![Java: 21+](https://img.shields.io/badge/Java-21%2B-orange.svg)](https://openjdk.org/)
 [![Android: 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-green.svg)](https://developer.android.com)
-[![Platform: Termux%20%7C%20Linux%20%7C%20Windows](https://img.shields.io/badge/Platform-Termux%20%7C%20Linux%20%7C%20Windows-brightgreen.svg)](#-building-the-mpp)
+[![Morphe Patches: v2.7.0+](https://img.shields.io/badge/Morphe%20Patches-v2.7.0%2B-7B61FF.svg)](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.7.0)
+[![YouTube Music: 9.35.54](https://img.shields.io/badge/YouTube%20Music-9.35.54-FF0000.svg)](https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-9-35-54-release/)
 
-A standalone, pure-bytecode **Morphe patch package (`.mpp`)** for YouTube Music that automatically broadcasts the currently playing track's `videoId` via Android system broadcast `Intent`s whenever a song begins or changes.
+A standalone, pure-bytecode **Morphe patch package (`.mpp`)** for YouTube Music that broadcasts the currently playing track's `videoId` via Android system broadcast `Intent`s whenever a song begins or changes.
+
+Compatible with **Morphe Patches v2.7.0** and **YouTube Music 9.35.54** (the latest non-experimental YouTube Music version supported by Morphe v2.7.0).
 
 ---
 
@@ -14,9 +17,8 @@ A standalone, pure-bytecode **Morphe patch package (`.mpp`)** for YouTube Music 
 This patch is implemented as a **Pure Bytecode Patch**. Rather than compiling an Android library with the Android Gradle Plugin (AGP) and Android SDK, it injects Smali instructions directly into YouTube Music's DEX bytecode.
 
 ### Key Highlights:
-- ✅ **No Android SDK required** to build or compile.
-- ✅ Builds in **~2 seconds** using only a standard Java JDK (`openjdk-17`).
-- ✅ Fully buildable directly inside **Termux on Android**, as well as Windows, macOS, and Linux.
+- ✅ **No Android SDK required** to build or install.
+- ✅ Builds with a standard **Java 21 JDK** using the official Morphe patches Gradle plugin.
 - ✅ Dynamically retrieves the runtime Application context using `android.app.ActivityThread.currentApplication()`.
 - ✅ Logs playback events to Logcat under tag `MorpheBroadcast`.
 
@@ -29,7 +31,7 @@ Whenever YouTube Music starts or switches a track, the patch broadcasts the foll
 ### Intent Actions:
 | Action | Description |
 |---|---|
-| `app.morphe.music.METADATA_CHANGED` | Primary Morphe metadata action |
+| `app.morphe.music.METADATA_CHANGED` | Primary metadata action |
 | `com.google.android.apps.youtube.music.METADATA_CHANGED` | Compatibility action |
 | `app.morphe.patches.music.VIDEO_ID_CHANGED` | Specialized video ID action |
 
@@ -39,9 +41,9 @@ Whenever YouTube Music starts or switches a track, the patch broadcasts the foll
 | `videoId` | `String` | `"dQw4w9WgXcQ"` | The 11-character YouTube video ID |
 | `video_id` | `String` | `"dQw4w9WgXcQ"` | Snake_case alternative for automation apps |
 | `id` | `String` | `"dQw4w9WgXcQ"` | Short key alternative |
-| `captionUrl` | `String` | `"https://www.youtube.com/api/timedtext?..."` | Authorized caption track timedtext URL (when available) |
-| `caption_url` | `String` | `"https://www.youtube.com/api/timedtext?..."` | Snake_case alternative for caption track URL |
-| `captionLang` | `String` | `"en"` | Language code of caption track |
+
+### Versa compatibility
+The patch also sends an explicit broadcast to package `com.overlaylyrics.app` (Versa) using the primary action and the same extras. This is needed because Android 8+ does not deliver implicit broadcasts to manifest-declared receivers; Versa's `MorpheMetadataReceiver` still gets the video ID reliably.
 
 ---
 
@@ -61,6 +63,8 @@ Whenever YouTube Music starts or switches a track, the patch broadcasts the foll
     </intent-filter>
 </receiver>
 ```
+
+> **Android 8+ note:** Implicit broadcasts are not delivered to manifest-declared receivers on Android 8.0 and newer. Register your receiver dynamically, or make the sender target your package explicitly.
 
 #### Kotlin Receiver:
 ```kotlin
@@ -111,22 +115,28 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 
 ---
 
-## 📦 Using the Prebuilt `.mpp`
+## 📦 Using the Patch
 
-A prebuilt patch package is included in this repository:
-- [`patches-1.0.0.mpp`](patches-1.0.0.mpp)
+Download the latest `.mpp` from [Releases](../../releases/latest) (or `patches-2.0.0.mpp` from this repository).
 
-### Patching with Morphe / ReVanced CLI:
+### With Morphe Manager / Morphe Desktop (GUI)
+1. Download YouTube Music **9.35.54** (arm64-v8a nodpi APK is the build used for testing).
+2. Add `patches-2.0.0.mpp` as a local patch source in Morphe Manager / Morphe Desktop.
+3. Enable both the official Morphe Patches source and this local source.
+4. Select the `Broadcast video ID` patch and patch YouTube Music.
+
+### With Morphe Desktop CLI:
 ```bash
-java -jar morphe-cli.jar patch \
-  --patch-bundle patches-1.0.0.mpp \
-  --out youtube-music-patched.apk \
-  youtube-music.apk
+java -jar morphe-desktop-*-all.jar patch \
+  -p patches-2.7.0.mpp \
+  -p patches-2.0.0.mpp \
+  youtube-music-9.35.54.apk
 ```
 
 ### Compatible Package Info:
 - **Package Name:** `com.google.android.apps.youtube.music`
 - **Target App:** YouTube Music
+- **Supported Version:** `9.35.54` (versionCode `93554240`)
 - **Minimum SDK:** Android 8.0+ (API level 26)
 
 ---
@@ -134,71 +144,25 @@ java -jar morphe-cli.jar patch \
 ## 🛠️ Building the `.mpp` from Source
 
 ### Prerequisites:
-1. **Java JDK 17+** (`openjdk-17`)
-2. **GitHub Personal Access Token (PAT)** with `read:packages` permission (required to fetch Morphe dependencies from GitHub Packages).
+1. **Java JDK 21** (`openjdk-21`)
+2. Git
 
----
-
-### Option A: Building in Termux on Android
-
-```bash
-# 1. Update packages and install OpenJDK 17 & Git
-pkg update
-pkg install openjdk-17 git -y
-
-# 2. Clone the repository
-git clone https://github.com/RaShuFernando/morphvideoId.git
-cd morphvideoId
-
-# 3. Export your GitHub Personal Access Token
-export GITHUB_TOKEN="ghp_your_personal_access_token"
-
-# 4. Make gradlew executable and build
-chmod +x gradlew
-./gradlew build --no-daemon
-```
-
----
-
-### Option B: Building on Linux or macOS
+No GitHub token or GitHub Packages access is required.
 
 ```bash
 git clone https://github.com/RaShuFernando/morphvideoId.git
 cd morphvideoId
 
-export GITHUB_TOKEN="ghp_your_personal_access_token"
-chmod +x gradlew
-./gradlew build --no-daemon
+# Build the .mpp (also runs the Android API compatibility check)
+./gradlew :patches:buildAndroid --no-daemon
+
+# Optional: regenerate patches-list.json
+./gradlew :patches:generatePatchesList --no-daemon
 ```
-
----
-
-### Option C: Building on Windows
-
-#### PowerShell:
-```powershell
-git clone https://github.com/RaShuFernando/morphvideoId.git
-cd morphvideoId
-
-$env:GITHUB_TOKEN="ghp_your_personal_access_token"
-.\gradlew.bat build --no-daemon
-```
-
-#### Command Prompt (cmd):
-```cmd
-git clone https://github.com/RaShuFernando/morphvideoId.git
-cd morphvideoId
-
-set GITHUB_TOKEN=ghp_your_personal_access_token
-gradlew.bat build --no-daemon
-```
-
----
 
 ### Build Output:
-Upon a successful build, the generated patch package will be located at:
 ```
-patches/build/libs/patches-1.0.0.mpp
+patches/build/libs/patches-2.0.0.mpp
 ```
 
 ---
@@ -207,28 +171,31 @@ patches/build/libs/patches-1.0.0.mpp
 
 ```
 morphvideoId/
-├── .gitignore                     # Git ignore configuration
-├── patches-1.0.0.mpp              # Prebuilt patch package bundle
-├── patches.json                   # Patch descriptor & compatibility info
-├── patches-list.json              # Generated patch listing
-├── settings.gradle.kts            # Project settings & Maven repositories
-├── build.gradle.kts               # Root build script
-├── gradle.properties              # Project version & JVM properties
-├── gradlew / gradlew.bat          # Gradle wrapper scripts
+├── .gitignore
+├── LICENSE
+├── NOTICE
+├── README.md
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
+├── gradlew / gradlew.bat
 ├── gradle/
-│   ├── libs.versions.toml         # Version catalog dependencies
-│   └── wrapper/                   # Gradle wrapper distribution
-└── patches/
-    ├── build.gradle.kts           # Patch module configuration
-    ├── stub/                      # Android stub module
-    └── src/main/kotlin/app/morphe/patches/music/broadcast/
-        ├── BroadcastVideoIdPatch.kt  # Bytecode patch & Smali injection
-        ├── Constants.kt              # App compatibility & signature definitions
-        └── Fingerprints.kt           # Method fingerprint matcher
+│   ├── libs.versions.toml
+│   └── wrapper/
+├── patches/
+│   ├── build.gradle.kts
+│   └── src/main/kotlin/
+│       ├── app/morphe/patches/music/broadcast/
+│       │   ├── BroadcastVideoIdPatch.kt  # Bytecode patch & Smali injection
+│       │   ├── Constants.kt              # App compatibility & signature definitions
+│       │   └── Fingerprints.kt           # Method fingerprint matcher
+│       └── util/
+│           └── PatchListGenerator.kt     # Generates patches-list.json
+└── patches-list.json                     # Generated patch listing
 ```
 
 ---
 
 ## 📄 License
 
-This project is licensed under the **GNU General Public License v3.0**, with additional GPL Section 7 requirements matching upstream Morphe guidelines. See the source files for copyright notices.
+This project is licensed under the **GNU General Public License v3.0**, with additional GPL Section 7 requirements matching upstream Morphe guidelines. See `LICENSE` and `NOTICE` for details.

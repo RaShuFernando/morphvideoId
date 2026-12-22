@@ -1,7 +1,8 @@
 /*
- * Copyright 2026 Morphe.
- * https://github.com/MorpheApp/morphe-patches
+ * Copyright 2026 RaShuFernando.
+ * https://github.com/RaShuFernando/morphvideoId
  *
+ * Based on Morphe Patches (https://github.com/MorpheApp/morphe-patches).
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
 
@@ -28,22 +29,4 @@ internal object VideoIdFingerprint : Fingerprint(
             listOf("L", "Ljava/lang/String;", "Z")
         )
     }
-)
-
-/**
- * Matches the SubtitleController class in YouTube Music via the AUTO_TRANSLATE_CAPTIONS_OPTION constant.
- */
-internal object SubtitleControllerFingerprint : Fingerprint(
-    filters = listOf(
-        string("AUTO_TRANSLATE_CAPTIONS_OPTION")
-    )
-)
-
-/**
- * Matches the SubtitleTrack class in YouTube Music via the DISABLE_CAPTIONS_OPTION constant.
- */
-internal object SubtitleTrackFingerprint : Fingerprint(
-    filters = listOf(
-        string("DISABLE_CAPTIONS_OPTION")
-    )
 )
