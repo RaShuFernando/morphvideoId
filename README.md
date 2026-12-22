@@ -121,9 +121,15 @@ Download the latest `.mpp` from [Releases](../../releases/latest) (or `patches-2
 
 ### With Morphe Manager / Morphe Desktop (GUI)
 1. Download YouTube Music **9.35.54** (arm64-v8a nodpi APK is the build used for testing).
-2. Add `patches-2.0.0.mpp` as a local patch source in Morphe Manager / Morphe Desktop.
-3. Enable both the official Morphe Patches source and this local source.
+2. In **Sources**, tap **+ → Remote** and add:
+   ```
+   https://github.com/RaShuFernando/morphvideoId
+   ```
+   Morphe Manager reads `patches-bundle.json` from this repository and downloads the `.mpp` from the latest release. You can also download `patches-2.0.0.mpp` from [Releases](../../releases/latest) and add it with **+ → Local**.
+3. Keep the pre-installed official Morphe Patches source enabled alongside this source.
 4. Select the `Broadcast video ID` patch and patch YouTube Music.
+
+> Do not paste the release tag page URL (`.../releases/tag/v2.0.0`) as a source. Use the repository URL above or a direct `.mpp` file from **+ → Local**.
 
 ### With Morphe Desktop CLI:
 ```bash
