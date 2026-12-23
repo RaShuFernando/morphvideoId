@@ -1,4 +1,4 @@
-# 🎵 morphvideoId — YouTube Music Video ID Broadcast Patch
+# 🎵 morphvideoId — YouTube Music Video ID Broadcast & Lyrics Patch
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)](LICENSE)
 [![Java: 21+](https://img.shields.io/badge/Java-21%2B-orange.svg)](https://openjdk.org/)
@@ -6,9 +6,24 @@
 [![Morphe Patches: v2.7.0+](https://img.shields.io/badge/Morphe%20Patches-v2.7.0%2B-7B61FF.svg)](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.7.0)
 [![YouTube Music: 9.35.54](https://img.shields.io/badge/YouTube%20Music-9.35.54-FF0000.svg)](https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-9-35-54-release/)
 
-A standalone, pure-bytecode **Morphe patch package (`.mpp`)** for YouTube Music that broadcasts the currently playing track's `videoId` via Android system broadcast `Intent`s whenever a song begins or changes.
+A standalone, pure-bytecode **Morphe patch package (`.mpp`)** for YouTube Music that:
+
+1. Broadcasts the currently playing track's `videoId` via Android system broadcast `Intent`s whenever a song begins or changes.
+2. Bundles the official Morphe **Third-party lyrics** patch and its **23 lyrics providers** as `Third-party lyrics providers`.
 
 Compatible with **Morphe Patches v2.7.0** and **YouTube Music 9.35.54** (the latest non-experimental YouTube Music version supported by Morphe v2.7.0).
+
+---
+
+## 🎤 Third-party Lyrics Providers
+
+The `Third-party lyrics providers` patch wraps the official Morphe Patches v2.7.0 `Third-party lyrics` patch so the lyrics feature works from this bundle alone. It includes synced lyrics, word-sync karaoke, translation, romanization, ruby, fullscreen, sharing, and offline dictionaries from all 23 upstream providers:
+
+`Apple`, `LyricsPlus`, `LrcRed`, `bLyrics`, `Lyricify`, `Unison`, `PetitLyrics`, `AMLL`, `QQ`, `SimpMusic`, `KuGou`, `Musixmatch`, `YTMusic`, `LRCLIB`, `NetEase`, `Luna`, `Kuwo`, `LunaBeat`, `Captions`, `Spotify`, `Deezer`, `SpicyLyrics`, `Genius`.
+
+**Why is `Third-party lyrics providers` disabled by default?** It is an alternative to the official source's `Third-party lyrics` patch. Disabling it by default prevents both from running twice when the official Morphe Patches source is also loaded. Enable `Third-party lyrics providers` when using this bundle on its own; when using the official source alongside this one, keep the official `Third-party lyrics` patch enabled and leave `Third-party lyrics providers` off. Do not enable both at the same time.
+
+> Portions of this bundle come from [Morphe Patches v2.7.0](https://github.com/MorpheApp/morphe-patches). See `NOTICE` for the upstream GPLv3 Section 7 terms.
 
 ---
 
@@ -117,7 +132,7 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 
 ## 📦 Using the Patch
 
-Download the latest `.mpp` from [Releases](../../releases/latest) (or `patches-2.0.0.mpp` from this repository).
+Download `patches-2.1.0.mpp` from [Releases](../../releases/latest).
 
 ### With Morphe Manager / Morphe Desktop (GUI)
 1. Download YouTube Music **9.35.54** (arm64-v8a nodpi APK is the build used for testing).
@@ -125,19 +140,31 @@ Download the latest `.mpp` from [Releases](../../releases/latest) (or `patches-2
    ```
    https://github.com/RaShuFernando/morphvideoId
    ```
-   Morphe Manager reads `patches-bundle.json` from this repository and downloads the `.mpp` from the latest release. You can also download `patches-2.0.0.mpp` from [Releases](../../releases/latest) and add it with **+ → Local**.
-3. Keep the pre-installed official Morphe Patches source enabled alongside this source.
-4. Select the `Broadcast video ID` patch and patch YouTube Music.
+   Morphe Manager reads `patches-bundle.json` from this repository and downloads the `.mpp` from the latest release. You can also download `patches-2.1.0.mpp` from [Releases](../../releases/latest) and add it with **+ → Local**.
+3. Choose one of these setups:
+   - **This bundle only (no official source):** enable `Broadcast video ID` and `Third-party lyrics providers`, then patch YouTube Music. `Third-party lyrics providers` is disabled by default so it does not collide with the official source; turn it on here.
+   - **Official Morphe Patches source + this bundle:** use Expert mode to enable multiple sources, keep the official `Third-party lyrics` patch enabled, leave `Third-party lyrics providers` **off**, and enable `Broadcast video ID`. Do not enable both lyrics patches at the same time.
 
-> Do not paste the release tag page URL (`.../releases/tag/v2.0.0`) as a source. Use the repository URL above or a direct `.mpp` file from **+ → Local**.
+> Do not paste the release tag page URL (`.../releases/tag/v2.1.0`) as a source. Use the repository URL above or a direct `.mpp` file from **+ → Local**.
 
 ### With Morphe Desktop CLI:
 ```bash
-java -jar morphe-desktop-*-all.jar patch \
+# Self-contained: both Broadcast video ID and Third-party lyrics providers
+java -jar morphe-desktop-*-all.jar patch --exclusive \
+  -p patches-2.1.0.mpp \
+  -e "Broadcast video ID" \
+  -e "Third-party lyrics providers" \
+  youtube-music-9.35.54.apk
+
+# Official Morphe Patches source + this bundle
+java -jar morphe-desktop-*-all.jar patch --exclusive \
   -p patches-2.7.0.mpp \
-  -p patches-2.0.0.mpp \
+  -p patches-2.1.0.mpp \
+  -e "Third-party lyrics" \
+  -e "Broadcast video ID" \
   youtube-music-9.35.54.apk
 ```
+`--exclusive` disables other default-enabled official patches. When using `Third-party lyrics providers`, run it without overlapping official patches because its bundled dependencies are separate patch instances.
 
 ### Compatible Package Info:
 - **Package Name:** `com.google.android.apps.youtube.music`
@@ -152,6 +179,7 @@ java -jar morphe-desktop-*-all.jar patch \
 ### Prerequisites:
 1. **Java JDK 21** (`openjdk-21`)
 2. Git
+3. Internet access on the first build to download the pinned official Morphe Patches v2.7.0 bundle (or pass `-PmorpheOfficialMpp=/path/to/patches-2.7.0.mpp`)
 
 No GitHub token or GitHub Packages access is required.
 
@@ -164,11 +192,17 @@ cd morphvideoId
 
 # Optional: regenerate patches-list.json
 ./gradlew :patches:generatePatchesList --no-daemon
+
+# Optional: use a local copy of the official bundle
+./gradlew :patches:buildAndroid --no-daemon \
+  -PmorpheOfficialMpp=/path/to/patches-2.7.0.mpp
 ```
+
+The build downloads the official `patches-2.7.0.mpp` release, verifies its SHA-256, merges the required official classes, extensions, resources, and a combined `classes.dex` into the generated bundle, and keeps only this project's patches in the bundle index.
 
 ### Build Output:
 ```
-patches/build/libs/patches-2.0.0.mpp
+patches/build/libs/patches-2.1.0.mpp
 ```
 
 ---
@@ -189,14 +223,17 @@ morphvideoId/
 │   ├── libs.versions.toml
 │   └── wrapper/
 ├── patches/
-│   ├── build.gradle.kts
+│   ├── build.gradle.kts                   # Official bundle merge + DEX merge
 │   └── src/main/kotlin/
 │       ├── app/morphe/patches/music/broadcast/
 │       │   ├── BroadcastVideoIdPatch.kt  # Bytecode patch & Smali injection
 │       │   ├── Constants.kt              # App compatibility & signature definitions
 │       │   └── Fingerprints.kt           # Method fingerprint matcher
+│       ├── app/morphe/patches/music/lyrics/
+│       │   └── LyricsProvidersPatch.kt   # Wrapper for bundled official lyrics patch
 │       └── util/
 │           └── PatchListGenerator.kt     # Generates patches-list.json
+├── patches-bundle.json                   # Morphe Manager source metadata
 └── patches-list.json                     # Generated patch listing
 ```
 
